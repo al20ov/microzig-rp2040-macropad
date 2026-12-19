@@ -11,5 +11,7 @@ Then, mount the board's mass storage somewhere, in my case that's
 And run:
 
 ```sh
-cp zig-out/firmware/blinky.uf2 /run/media/<user>/RPI-RP2/
+cp zig-out/firmware/firmware.uf2 /run/media/<user>/RPI-RP2/
 ```
+
+> Based on (this USB HID example)[https://github.com/ZigEmbeddedGroup/microzig/blob/main/examples/raspberrypi/rp2xxx/src/usb_hid.zig]
