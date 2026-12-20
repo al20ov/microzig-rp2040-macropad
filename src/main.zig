@@ -24,12 +24,21 @@ comptime {
     _ = microzig.export_startup();
 }
 
+// reference: https://github.com/ZigEmbeddedGroup/microzig/blob/de2f00d07c8eb95d15558646dcc2a83c5e81bba5/core/src/core/usb/HID_report.zig#L308
+const hid_report: usb.HID_report.Finalized = blk: {
+    var ret: usb.HID_report = .generic_desktop;
+    ret.add_raw(.local_usage_enum(.{ .generic_desktop = .keyboard }));
+    ret.add_raw(.{ .main_collection = .Application });
+    ret.add_data_selector("keys", .keyboard, keymap.len, .in);
+    break :blk ret.finalize();
+};
+
 const hid_driver_options: usb.drivers.HID_Interrupt = .{
-    .subclass = .Boot,
-    .protocol = .Boot,
+    .subclass = .Unspecified,
+    .protocol = .NoneRequired,
     .itf_string = "Hello keyboard",
     .poll_interval = 1,
-    .report = .boot_keyboard,
+    .report = hid_report,
 };
 
 var usb_device: USB_Device = undefined;
