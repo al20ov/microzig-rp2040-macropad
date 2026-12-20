@@ -1,8 +1,11 @@
 const std = @import("std");
 const microzig = @import("microzig");
 
+const keys = @import("keys.zig");
+
+const keymap = keys.keymap;
+
 const rp2xxx = microzig.hal;
-const time = rp2xxx.time;
 const usb = microzig.core.usb;
 const USB_Device = rp2xxx.usb.Polled(.{});
 const gpio = rp2xxx.gpio;
@@ -43,17 +46,13 @@ var usb_controller: usb.DeviceController(.{
     },
 )}) = .init;
 
-const pin_config: rp2xxx.pins.GlobalConfiguration = .{
-    .GPIO0 = .{ .name = "z", .direction = .in, .pull = .up },
-    .GPIO1 = .{ .name = "x", .direction = .in, .pull = .up },
-    .GPIO2 = .{ .name = "c", .direction = .in, .pull = .up },
-};
-
 pub fn main() !void {
-    const pins = pin_config.apply();
+    inline for (keymap) |key| {
+        const pin = gpio.num(key.gpio);
 
-    const keys = [_]gpio.Pin{ pins.z, pins.x, pins.c };
-    const codes = [3]usb.HID_report.Keycode{ .z, .x, .c };
+        pin.set_direction(.in);
+        pin.set_pull(.up);
+    }
 
     usb_device = .init();
 
@@ -63,9 +62,9 @@ pub fn main() !void {
         if (usb_controller.drivers()) |drivers| {
             var report = std.mem.zeroes(@TypeOf(drivers.keyboard).ReportIn);
 
-            for (keys, 0..) |pin, i| {
-                if (pin.read() == 0) {
-                    report.keys[i] = codes[i];
+            for (keymap, 0..) |key, i| {
+                if (gpio.num(key.gpio).read() == 0) {
+                    report.keys[i] = key.keycode;
                 }
             }
 
